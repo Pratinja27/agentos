@@ -102,9 +102,13 @@ export default function Goals({ onChange }) {
         <div className="card p-6">
           <div className="flex justify-between gap-3">
             <h3 className="font-serif text-2xl">{open.title}</h3>
-            <button onClick={() => replan(open.id)} className="text-sm border border-black/15 rounded-lg px-3 py-1">
-              Replan
-            </button>
+            <button
+  onClick={() => replan(open.id)}
+  disabled={busy}
+  className="text-sm border border-black/15 rounded-lg px-3 py-1 disabled:opacity-50"
+>
+  {busy ? "Replanning..." : "Replan"}
+</button>
           </div>
           <p className="text-sm text-ink/60 mt-2">{open.description || "No extra notes."}</p>
           <div className="mt-5 space-y-3">

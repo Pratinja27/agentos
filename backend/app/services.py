@@ -79,12 +79,7 @@ def create_and_plan(db: Session, payload) -> Goal:
 
 
 def replan_goal(db: Session, goal: Goal) -> Goal:
-    db.query(Task).filter(Task.goal_id == goal.id).delete()
-    db.query(ScheduleEvent).filter(ScheduleEvent.goal_id == goal.id).delete()
-    db.query(Approval).filter(Approval.goal_id == goal.id).delete()
-    if goal.run:
-        db.delete(goal.run)
-    db.commit()
+    # Do the slow AI work first, while the existing plan is still untouched.
     hints = [f"{item.title}: {item.content}" for item in search_memory(db, goal.title)]
     result = run_pipeline(
         {
@@ -96,8 +91,14 @@ def replan_goal(db: Session, goal: Goal) -> Goal:
         hints,
     )
     result["replanned"] = True
+    # Then swap the old plan for the new one in one quick step.
+    db.query(Task).filter(Task.goal_id == goal.id).delete()
+    db.query(ScheduleEvent).filter(ScheduleEvent.goal_id == goal.id).delete()
+    db.query(Approval).filter(Approval.goal_id == goal.id).delete()
+    if goal.run:
+        db.delete(goal.run)
+    db.flush()  # make sure the old run is really gone before inserting the new one
     return persist_pipeline(db, goal, result)
-
 
 def overview(db: Session) -> dict:
     last = db.query(AgentRun).order_by(AgentRun.id.desc()).first()
