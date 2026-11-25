@@ -7,7 +7,7 @@ import Schedule from "./pages/Schedule.jsx";
 import Agents from "./pages/Agents.jsx";
 import Memory from "./pages/Memory.jsx";
 import Approvals from "./pages/Approvals.jsx";
-
+import Metrics from "./pages/Metrics.jsx";
 const pages = {
   dashboard: Dashboard,
   goals: Goals,
@@ -15,6 +15,8 @@ const pages = {
   agents: Agents,
   memory: Memory,
   approvals: Approvals,
+  metrics: Metrics,
+
 };
 
 export default function App() {

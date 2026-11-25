@@ -5,11 +5,11 @@ from sqlalchemy.orm import Session
 from .config import settings
 from .database import Base, SessionLocal, engine, get_db
 from .memory.store import add_memory
-from .models import Approval, Goal, MemoryItem, ScheduleEvent
-from .schemas import GoalCreate, GoalOut, MemoryCreate, MemoryOut, OverviewOut
+from .metrics import compute_metrics          # <-- add this line
+from .models import Approval, Goal, MemoryItem, ScheduleEvent, Task
+from .schemas import BaselineUpdate, GoalCreate, GoalOut, MemoryCreate, MemoryOut, OverviewOut, TaskOut, TaskUpdate
 from .seed import seed_if_empty
-from .services import create_and_plan, overview, replan_goal
-
+from .services import create_and_plan, overview, replan_goal, set_task_done
 Base.metadata.create_all(bind=engine)
 app = FastAPI(title="AgentOS API", version="1.0.0")
 app.add_middleware(
@@ -65,6 +65,26 @@ def replan(goal_id: int, db: Session = Depends(get_db)):
         raise HTTPException(404, "Goal not found")
     return replan_goal(db, goal)
 
+@app.patch("/api/tasks/{task_id}", response_model=TaskOut)
+def update_task(task_id: int, payload: TaskUpdate, db: Session = Depends(get_db)):
+    task = db.query(Task).filter(Task.id == task_id).first()
+    if not task:
+        raise HTTPException(404, "Task not found")
+    return set_task_done(db, task, payload.done)
+
+
+@app.patch("/api/goals/{goal_id}/baseline", response_model=GoalOut)
+def set_baseline(goal_id: int, payload: BaselineUpdate, db: Session = Depends(get_db)):
+    goal = db.query(Goal).filter(Goal.id == goal_id).first()
+    if not goal:
+        raise HTTPException(404, "Goal not found")
+    goal.manual_minutes = payload.manual_minutes
+    db.commit()
+    db.refresh(goal)
+    return goal
+@app.get("/api/metrics")
+def metrics(db: Session = Depends(get_db)):
+    return compute_metrics(db)
 
 @app.get("/api/schedule")
 def schedule(db: Session = Depends(get_db)):

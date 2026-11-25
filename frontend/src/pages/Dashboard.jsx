@@ -4,10 +4,12 @@ import { api } from "../api";
 export default function Dashboard() {
   const [overview, setOverview] = useState(null);
   const [goals, setGoals] = useState([]);
+  const [metrics, setMetrics] = useState(null);
 
   useEffect(() => {
     api.overview().then(setOverview);
     api.goals().then(setGoals);
+    api.metrics().then(setMetrics);
   }, []);
 
   return (
@@ -31,6 +33,31 @@ export default function Dashboard() {
           </div>
         ))}
       </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+  {[
+    ["Tasks Planned", metrics?.tasks?.planned],
+    ["Tasks Completed", metrics?.tasks?.completed],
+    [
+      "Completion Rate",
+      metrics?.tasks?.completion_rate != null
+        ? `${metrics.tasks.completion_rate}%`
+        : "—"
+    ],
+    [
+      "Time Saved",
+      metrics?.time_saved?.minutes_saved_total != null
+        ? `${metrics.time_saved.minutes_saved_total} min`
+        : "—"
+    ],
+  ].map(([label, value]) => (
+    <div key={label} className="card p-5">
+      <p className="text-sm text-ink/50">{label}</p>
+      <p className="font-serif text-3xl mt-2">
+        {value ?? "—"}
+      </p>
+    </div>
+  ))}
+</div>
       <div className="card p-6 mt-6">
         <h3 className="font-serif text-2xl">Recent goals</h3>
         <div className="mt-4 space-y-3">

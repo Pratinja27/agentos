@@ -20,4 +20,8 @@ export const api = {
   decide: (id, decision) => request(`/api/approvals/${id}/${decision}`, { method: "POST" }),
   memory: () => request("/api/memory"),
   addMemory: (body) => request("/api/memory", { method: "POST", body: JSON.stringify(body) }),
+  setTaskDone: (id, done) => request(`/api/tasks/${id}`, { method: "PATCH", body: JSON.stringify({ done }) }),
+  setBaseline: (id, minutes) =>
+    request(`/api/goals/${id}/baseline`, { method: "PATCH", body: JSON.stringify({ manual_minutes: minutes }) }),
+  metrics: () => request("/api/metrics"),
 };

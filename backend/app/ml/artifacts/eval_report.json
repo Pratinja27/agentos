@@ -1,0 +1,109 @@
+{
+  "provenance": "Curated synthetic benchmark dataset authored for AgentOS demo-mode goal routing (not derived from external production user logs; metrics on small datasets should be interpreted with stratification and held-out evaluation).",
+  "train_samples": 60,
+  "test_samples": 15,
+  "best_params": {
+    "clf__C": 1.5,
+    "clf__class_weight": "balanced",
+    "features__tfidf_word__max_features": 250,
+    "features__tfidf_word__ngram_range": "(1, 1)",
+    "features__tfidf_word__sublinear_tf": true
+  },
+  "cv_best_f1_macro": 0.728190476190476,
+  "oof_f1_macro": 0.7367132867132867,
+  "test_accuracy": 0.9333333333333333,
+  "test_precision_macro": 0.95,
+  "test_recall_macro": 0.9333333333333332,
+  "test_f1_macro": 0.9314285714285715,
+  "test_roc_auc_ovr_macro": 0.9888888888888889,
+  "labels": [
+    "career_job",
+    "coding_project",
+    "exam_study",
+    "fitness_health",
+    "personal_errands"
+  ],
+  "confusion_matrix": [
+    [
+      3,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      3,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      3
+    ]
+  ],
+  "per_class_report": {
+    "career_job": {
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1-score": 0.8571428571428571,
+      "support": 3.0
+    },
+    "coding_project": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 3.0
+    },
+    "exam_study": {
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.8,
+      "support": 3.0
+    },
+    "fitness_health": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 3.0
+    },
+    "personal_errands": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 3.0
+    },
+    "accuracy": 0.9333333333333333,
+    "macro avg": {
+      "precision": 0.95,
+      "recall": 0.9333333333333332,
+      "f1-score": 0.9314285714285715,
+      "support": 15.0
+    },
+    "weighted avg": {
+      "precision": 0.95,
+      "recall": 0.9333333333333333,
+      "f1-score": 0.9314285714285714,
+      "support": 15.0
+    }
+  },
+  "model_artifact": "C:\\Users\\Acer\\AgentOS\\agentos\\backend\\app\\ml\\artifacts\\goal_classifier.joblib"
+}

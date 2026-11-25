@@ -16,6 +16,8 @@ class Goal(Base):
     hours_per_day: Mapped[float] = mapped_column(Float, default=4)
     status: Mapped[str] = mapped_column(String(40), default="planned")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
+    manual_minutes: Mapped[float | None] = mapped_column(Float, nullable=True)
     tasks: Mapped[list["Task"]] = relationship(back_populates="goal", cascade="all, delete-orphan")
     events: Mapped[list["ScheduleEvent"]] = relationship(back_populates="goal", cascade="all, delete-orphan")
     run: Mapped["AgentRun"] = relationship(back_populates="goal", uselist=False, cascade="all, delete-orphan")
@@ -32,6 +34,8 @@ class Task(Base):
     priority: Mapped[str] = mapped_column(String(20), default="medium")
     estimate_hours: Mapped[float] = mapped_column(Float, default=1)
     status: Mapped[str] = mapped_column(String(40), default="ready")
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)
     goal: Mapped[Goal] = relationship(back_populates="tasks")
 
 
@@ -58,6 +62,7 @@ class AgentRun(Base):
     evaluation_notes: Mapped[str] = mapped_column(Text, default="")
     replanned: Mapped[bool] = mapped_column(Boolean, default=False)
     research_notes: Mapped[str] = mapped_column(Text, default="")
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     goal: Mapped[Goal] = relationship(back_populates="run")
     traces: Mapped[list["AgentTrace"]] = relationship(back_populates="run", cascade="all, delete-orphan")

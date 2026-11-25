@@ -23,6 +23,8 @@ def seed_if_empty(db: Session) -> None:
                 deadline="2026-10-15",
                 hours_per_day=5,
             ),
+            demo=True,
+            
         )
         pending = db.query(Approval).filter(Approval.status == "pending").first()
         if pending:

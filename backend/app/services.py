@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
-
+import time
+from datetime import datetime
 from .agents.llm import llm_mode
 from .agents.pipeline import run_pipeline
 from .memory.store import add_memory, search_memory
@@ -35,6 +36,7 @@ def persist_pipeline(db: Session, goal: Goal, result: dict) -> Goal:
         evaluation_notes=result["evaluation_notes"],
         replanned=result["replanned"],
         research_notes=result["research_notes"],
+        duration_ms=result.get("duration_ms", 0),
     )
     db.add(run)
     db.flush()
@@ -54,18 +56,20 @@ def persist_pipeline(db: Session, goal: Goal, result: dict) -> Goal:
     return goal
 
 
-def create_and_plan(db: Session, payload) -> Goal:
+def create_and_plan(db: Session, payload, demo: bool = False) -> Goal:
     goal = Goal(
         title=payload.title,
         description=payload.description,
         deadline=payload.deadline,
         hours_per_day=payload.hours_per_day,
         status="planning",
+        is_demo=demo,
     )
     db.add(goal)
     db.commit()
     db.refresh(goal)
     hints = [f"{item.title}: {item.content}" for item in search_memory(db, payload.title)]
+    started = time.perf_counter()
     result = run_pipeline(
         {
             "title": goal.title,
@@ -75,12 +79,14 @@ def create_and_plan(db: Session, payload) -> Goal:
         },
         hints,
     )
+    result["duration_ms"] = max(1, int((time.perf_counter() - started) * 1000))
     return persist_pipeline(db, goal, result)
 
 
 def replan_goal(db: Session, goal: Goal) -> Goal:
     # Do the slow AI work first, while the existing plan is still untouched.
     hints = [f"{item.title}: {item.content}" for item in search_memory(db, goal.title)]
+    started = time.perf_counter()
     result = run_pipeline(
         {
             "title": goal.title,
@@ -90,6 +96,7 @@ def replan_goal(db: Session, goal: Goal) -> Goal:
         },
         hints,
     )
+    result["duration_ms"] = max(1, int((time.perf_counter() - started) * 1000))
     result["replanned"] = True
     # Then swap the old plan for the new one in one quick step.
     db.query(Task).filter(Task.goal_id == goal.id).delete()
@@ -99,6 +106,14 @@ def replan_goal(db: Session, goal: Goal) -> Goal:
         db.delete(goal.run)
     db.flush()  # make sure the old run is really gone before inserting the new one
     return persist_pipeline(db, goal, result)
+
+
+def set_task_done(db: Session, task: Task, done: bool) -> Task:
+    task.status = "done" if done else "ready"
+    task.completed_at = datetime.utcnow() if done else None
+    db.commit()
+    db.refresh(task)
+    return task
 
 def overview(db: Session) -> dict:
     last = db.query(AgentRun).order_by(AgentRun.id.desc()).first()

@@ -5,6 +5,8 @@ const links = [
   ["agents", "Agents"],
   ["memory", "Memory"],
   ["approvals", "Approvals"],
+  ["metrics", "Metrics"],
+
 ];
 
 export default function Layout({ page, setPage, overview, children }) {

@@ -17,6 +17,7 @@ class TaskOut(BaseModel):
     priority: str
     estimate_hours: float
     status: str
+    completed_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -63,6 +64,7 @@ class AgentRunOut(BaseModel):
     evaluation_notes: str
     replanned: bool
     research_notes: str
+    duration_ms: int = 0
     traces: list[TraceOut] = []
 
     class Config:
@@ -77,6 +79,8 @@ class GoalOut(BaseModel):
     hours_per_day: float
     status: str
     created_at: datetime
+    is_demo: bool = False
+    manual_minutes: float | None = None
     tasks: list[TaskOut] = []
     events: list[EventOut] = []
     approvals: list[ApprovalOut] = []
@@ -110,3 +114,9 @@ class OverviewOut(BaseModel):
     memories: int
     last_score: float | None = None
     llm_mode: str
+class TaskUpdate(BaseModel):
+    done: bool
+
+
+class BaselineUpdate(BaseModel):
+    manual_minutes: float | None = Field(default=None, gt=0, le=1000)

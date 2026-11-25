@@ -38,4 +38,8 @@ PROJECT_COVERAGE.txt
 docs/
 
 
+# Temporary local benchmark script & DB
+bench_metrics.py
+agentos_bench.db
 
+mlruns/
